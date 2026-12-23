@@ -28,7 +28,6 @@ api.interceptors.response.use(
 );
 
 // Récupère le message d'erreur envoyé par le backend
-export const getErrorMessage = (error) =>
-  error.response?.data?.message || 'Une erreur est survenue, réessayez.';
+export const getErrorMessage = (error) => error.response?.data?.message || 'Une erreur est survenue, réessayez.';
 
 export default api;
