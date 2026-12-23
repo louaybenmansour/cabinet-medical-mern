@@ -4,6 +4,8 @@ import api, { getErrorMessage } from '../api/axios';
 import Loader from '../components/Loader';
 import Alert from '../components/Alert';
 import FormInput from '../components/FormInput';
+import PageHeader from '../components/PageHeader';
+import { Save } from 'lucide-react';
 
 const groupes = ['Inconnu', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const formVide = { dateNaissance: '', telephone: '', groupeSanguin: 'Inconnu', allergies: '', antecedents: '' };
@@ -71,7 +73,10 @@ export default function DossierMedical() {
       await api.put('/dossiers/me', {
         ...form,
         // texte "a, b, c" => tableau ['a', 'b', 'c']
-        allergies: form.allergies.split(',').map((a) => a.trim()).filter(Boolean),
+        allergies: form.allergies
+          .split(',')
+          .map((a) => a.trim())
+          .filter(Boolean),
       });
       setSuccess('Dossier enregistré avec succès');
     } catch (err) {
@@ -82,32 +87,70 @@ export default function DossierMedical() {
   if (loading) return <Loader />;
 
   return (
-    <div className="card form-card">
-      <h2>{lectureSeule ? `Dossier médical — ${nomPatient}` : 'Mon dossier médical'}</h2>
-      <Alert message={error} />
-      <Alert type="success" message={success} />
+    <>
+      <PageHeader
+        title={lectureSeule ? `Dossier médical — ${nomPatient}` : 'Mon dossier médical'}
+        subtitle={
+          lectureSeule ? 'Consultation en lecture seule' : 'Ces informations aident votre médecin à mieux vous soigner.'
+        }
+      />
+      <div className="card form-card">
+        <Alert message={error} />
+        <Alert type="success" message={success} />
 
-      {/* fieldset disabled => tous les champs deviennent non modifiables en lecture seule */}
-      <form onSubmit={handleSubmit} noValidate>
-        <fieldset disabled={lectureSeule}>
-          <FormInput label="Date de naissance *" id="dateNaissance" type="date" name="dateNaissance" value={form.dateNaissance} onChange={handleChange} />
-          <FormInput label="Téléphone *" id="telephone" name="telephone" value={form.telephone} onChange={handleChange} placeholder="Ex : 22 123 456" />
-          <div className="form-group">
-            <label htmlFor="groupeSanguin">Groupe sanguin *</label>
-            <select id="groupeSanguin" name="groupeSanguin" value={form.groupeSanguin} onChange={handleChange}>
-              {groupes.map((g) => (
-                <option key={g} value={g}>{g === 'Inconnu' ? '-- Choisir --' : g}</option>
-              ))}
-            </select>
-          </div>
-          <FormInput label="Allergies * (séparées par des virgules)" id="allergies" name="allergies" value={form.allergies} onChange={handleChange} placeholder='Ex : Pénicilline, Pollen — ou "Aucune"' />
-          <div className="form-group">
-            <label htmlFor="antecedents">Antécédents *</label>
-            <textarea id="antecedents" name="antecedents" rows="3" value={form.antecedents} onChange={handleChange} />
-          </div>
-          {!lectureSeule && <button className="btn btn-primary">Enregistrer</button>}
-        </fieldset>
-      </form>
-    </div>
+        {/* fieldset disabled => tous les champs deviennent non modifiables en lecture seule */}
+        <form onSubmit={handleSubmit} noValidate>
+          <fieldset disabled={lectureSeule}>
+            <div className="form-grid">
+              <FormInput
+                label="Date de naissance *"
+                id="dateNaissance"
+                type="date"
+                name="dateNaissance"
+                value={form.dateNaissance}
+                onChange={handleChange}
+              />
+              <FormInput
+                label="Téléphone *"
+                id="telephone"
+                name="telephone"
+                value={form.telephone}
+                onChange={handleChange}
+                placeholder="Ex : 22 123 456"
+              />
+              <div className="form-group">
+                <label htmlFor="groupeSanguin">Groupe sanguin *</label>
+                <select id="groupeSanguin" name="groupeSanguin" value={form.groupeSanguin} onChange={handleChange}>
+                  {groupes.map((g) => (
+                    <option key={g} value={g}>
+                      {g === 'Inconnu' ? '-- Choisir --' : g}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <FormInput
+              label="Allergies * (séparées par des virgules)"
+              id="allergies"
+              name="allergies"
+              value={form.allergies}
+              onChange={handleChange}
+              placeholder='Ex : Pénicilline, Pollen — ou "Aucune"'
+            />
+            <div className="form-group">
+              <label htmlFor="antecedents">Antécédents *</label>
+              <textarea id="antecedents" name="antecedents" rows="3" value={form.antecedents} onChange={handleChange} />
+            </div>
+            {!lectureSeule && (
+              <div className="form-footer">
+                <button className="btn btn-primary">
+                  <Save size={18} /> Enregistrer
+                </button>
+              </div>
+            )}
+          </fieldset>
+        </form>
+      </div>
+    </>
   );
 }

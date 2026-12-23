@@ -5,6 +5,8 @@ import useFetch from '../hooks/useFetch';
 import Loader from '../components/Loader';
 import Alert from '../components/Alert';
 import { formatDate } from '../utils/format';
+import PageHeader from '../components/PageHeader';
+import { Plus, Save, X } from 'lucide-react';
 
 const ligneVide = { nom: '', posologie: '', duree: '' };
 
@@ -54,34 +56,56 @@ export default function NouvelleOrdonnance() {
   if (error) return <Alert message={error} />;
 
   return (
-    <div className="card form-card">
-      <h2>Nouvelle ordonnance</h2>
-      <p className="muted">
-        Patient : <strong>{rdv.patient?.nom}</strong> — RDV du {formatDate(rdv.date)}
-      </p>
-      <Alert message={submitError} />
+    <>
+      <PageHeader
+        title="Nouvelle ordonnance"
+        subtitle={`Patient : ${rdv.patient?.nom} — rendez-vous du ${formatDate(rdv.date)}`}
+      />
+      <div className="card form-card">
+        <Alert message={submitError} />
 
-      <form onSubmit={handleSubmit} noValidate>
-        <label>Médicaments * (tous les champs sont obligatoires)</label>
-        {medicaments.map((m, index) => (
-          <div className="med-row" key={index}>
-            <input placeholder="Médicament *" value={m.nom} onChange={(e) => changerLigne(index, 'nom', e.target.value)} />
-            <input placeholder="Posologie * (ex : 1 cp matin et soir)" value={m.posologie} onChange={(e) => changerLigne(index, 'posologie', e.target.value)} />
-            <input placeholder="Durée * (ex : 7 jours)" value={m.duree} onChange={(e) => changerLigne(index, 'duree', e.target.value)} />
-            {medicaments.length > 1 && (
-              <button type="button" className="btn btn-sm btn-danger" onClick={() => retirerLigne(index)}>✕</button>
-            )}
+        <form onSubmit={handleSubmit} noValidate>
+          <p className="form-section-title">Médicaments *</p>
+          {medicaments.map((m, index) => (
+            <div className="med-row" key={index}>
+              <input
+                placeholder="Médicament *"
+                value={m.nom}
+                onChange={(e) => changerLigne(index, 'nom', e.target.value)}
+              />
+              <input
+                placeholder="Posologie * (ex : 1 cp matin et soir)"
+                value={m.posologie}
+                onChange={(e) => changerLigne(index, 'posologie', e.target.value)}
+              />
+              <input
+                placeholder="Durée * (ex : 7 jours)"
+                value={m.duree}
+                onChange={(e) => changerLigne(index, 'duree', e.target.value)}
+              />
+              {medicaments.length > 1 && (
+                <button type="button" className="btn btn-ghost" onClick={() => retirerLigne(index)} title="Retirer">
+                  <X size={18} />
+                </button>
+              )}
+            </div>
+          ))}
+          <button type="button" className="btn btn-light btn-sm" onClick={ajouterLigne} style={{ marginBottom: 20 }}>
+            <Plus size={16} /> Ajouter un médicament
+          </button>
+
+          <div className="form-group">
+            <label htmlFor="notes">Notes *</label>
+            <textarea id="notes" rows="3" value={notes} onChange={(e) => setNotes(e.target.value)} />
           </div>
-        ))}
-        <button type="button" className="btn btn-light" onClick={ajouterLigne}>+ Ajouter un médicament</button>
 
-        <div className="form-group">
-          <label htmlFor="notes">Notes *</label>
-          <textarea id="notes" rows="3" value={notes} onChange={(e) => setNotes(e.target.value)} />
-        </div>
-
-        <button className="btn btn-primary">Enregistrer l'ordonnance</button>
-      </form>
-    </div>
+          <div className="form-footer">
+            <button className="btn btn-primary">
+              <Save size={18} /> Enregistrer l'ordonnance
+            </button>
+          </div>
+        </form>
+      </div>
+    </>
   );
 }

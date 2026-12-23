@@ -5,6 +5,8 @@ import useFetch from '../hooks/useFetch';
 import Loader from '../components/Loader';
 import Alert from '../components/Alert';
 import FormInput from '../components/FormInput';
+import PageHeader from '../components/PageHeader';
+import { CalendarCheck } from 'lucide-react';
 
 export default function NouveauRendezVous() {
   // les services arrivent avec leurs médecins grâce au populate() du backend
@@ -67,35 +69,61 @@ export default function NouveauRendezVous() {
   if (loading) return <Loader />;
 
   return (
-    <div className="card form-card">
-      <h2>Prendre un rendez-vous</h2>
-      <Alert message={error || submitError} />
-      <form onSubmit={handleSubmit} noValidate>
-        <div className="form-group">
-          <label htmlFor="medecin">Médecin *</label>
-          <select id="medecin" name="medecin" value={form.medecin} onChange={handleChange}>
-            <option value="">-- Choisir un médecin --</option>
-            {medecins.map((m) => (
-              <option key={m._id} value={m._id}>{m.nom} {m.specialite && `(${m.specialite})`}</option>
-            ))}
-          </select>
-        </div>
+    <>
+      <PageHeader title="Prendre un rendez-vous" subtitle="Choisissez votre médecin, le service et un créneau." />
+      <div className="card form-card">
+        <Alert message={error || submitError} />
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="form-grid">
+            <div className="form-group">
+              <label htmlFor="medecin">Médecin *</label>
+              <select id="medecin" name="medecin" value={form.medecin} onChange={handleChange}>
+                <option value="">-- Choisir un médecin --</option>
+                {medecins.map((m) => (
+                  <option key={m._id} value={m._id}>
+                    {m.nom} {m.specialite && `(${m.specialite})`}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-        <div className="form-group">
-          <label htmlFor="service">Service *</label>
-          <select id="service" name="service" value={form.service} onChange={handleChange} disabled={!form.medecin}>
-            <option value="">-- Choisir un service --</option>
-            {servicesDuMedecin.map((s) => (
-              <option key={s._id} value={s._id}>{s.nom}</option>
-            ))}
-          </select>
-        </div>
+            <div className="form-group">
+              <label htmlFor="service">Service *</label>
+              <select id="service" name="service" value={form.service} onChange={handleChange} disabled={!form.medecin}>
+                <option value="">-- Choisir un service --</option>
+                {servicesDuMedecin.map((s) => (
+                  <option key={s._id} value={s._id}>
+                    {s.nom}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
 
-        <FormInput label="Date et heure *" id="date" type="datetime-local" name="date" value={form.date} onChange={handleChange} />
-        <FormInput label="Motif *" id="motif" name="motif" value={form.motif} onChange={handleChange} placeholder="Ex : douleur thoracique" />
+          <FormInput
+            label="Date et heure *"
+            id="date"
+            type="datetime-local"
+            name="date"
+            value={form.date}
+            onChange={handleChange}
+          />
+          <FormInput
+            label="Motif *"
+            id="motif"
+            name="motif"
+            value={form.motif}
+            onChange={handleChange}
+            placeholder="Ex : douleur thoracique"
+          />
 
-        <button className="btn btn-primary">Réserver</button>
-      </form>
-    </div>
+          <div className="form-footer">
+            <button className="btn btn-primary">
+              <CalendarCheck size={18} /> Réserver
+            </button>
+          </div>
+        </form>
+      </div>
+    </>
   );
 }

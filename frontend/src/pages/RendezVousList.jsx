@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import api, { getErrorMessage } from '../api/axios';
 import { useSelector } from 'react-redux';
+import { CalendarDays, CalendarPlus, Check, FileText, FolderOpen, Trash2, X } from 'lucide-react';
+import api, { getErrorMessage } from '../api/axios';
 import useFetch from '../hooks/useFetch';
 import Loader from '../components/Loader';
 import Alert from '../components/Alert';
+import PageHeader from '../components/PageHeader';
+import EmptyState from '../components/EmptyState';
+import Avatar from '../components/Avatar';
 import StatutBadge from '../components/StatutBadge';
 import { formatDate, statutLabels } from '../utils/format';
 
@@ -40,75 +44,111 @@ export default function RendezVousList() {
 
   const actif = (r) => ['en_attente', 'confirme'].includes(r.statut);
 
-  return (
-    <div className="card">
-      <div className="card-header">
-        <h2>Rendez-vous</h2>
-        <div className="row">
-          <select value={filtre} onChange={(e) => setFiltre(e.target.value)}>
-            <option value="">Tous les statuts</option>
-            {Object.entries(statutLabels).map(([value, label]) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
-          </select>
-          {user.role === 'patient' && (
-            <Link to="/rendez-vous/nouveau" className="btn btn-primary">+ Nouveau</Link>
-          )}
-        </div>
+  // Cellule "personne" : avatar + nom + info secondaire
+  const personne = (p, info) => (
+    <div className="person">
+      <Avatar nom={p?.nom} />
+      <div>
+        <strong>{p?.nom}</strong>
+        {info && <small>{info}</small>}
       </div>
+    </div>
+  );
+
+  return (
+    <>
+      <PageHeader title="Rendez-vous" subtitle={`${rdvs.length} rendez-vous`}>
+        <select className="filter-select" value={filtre} onChange={(e) => setFiltre(e.target.value)}>
+          <option value="">Tous les statuts</option>
+          {Object.entries(statutLabels).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+        {user.role === 'patient' && (
+          <Link to="/rendez-vous/nouveau" className="btn btn-primary">
+            <CalendarPlus size={18} /> Nouveau
+          </Link>
+        )}
+      </PageHeader>
 
       <Alert message={error || actionError} />
 
-      {loading ? (
-        <Loader />
-      ) : rdvs.length === 0 ? (
-        <p className="muted">Aucun rendez-vous.</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              {user.role !== 'patient' && <th>Patient</th>}
-              {user.role !== 'medecin' && <th>Médecin</th>}
-              <th>Service</th>
-              <th>Motif</th>
-              <th>Statut</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rdvs.map((r) => (
-              <tr key={r._id}>
-                <td>{formatDate(r.date)}</td>
-                {user.role !== 'patient' && <td>{r.patient?.nom}</td>}
-                {user.role !== 'medecin' && <td>{r.medecin?.nom}</td>}
-                <td>{r.service?.nom}</td>
-                <td>{r.motif || '—'}</td>
-                <td><StatutBadge statut={r.statut} /></td>
-                <td className="actions">
-                  {/* Les boutons affichés dépendent du rôle et du statut */}
-                  {user.role === 'medecin' && r.statut === 'en_attente' && (
-                    <button className="btn btn-sm btn-success" onClick={() => changerStatut(r._id, 'confirme')}>Confirmer</button>
-                  )}
-                  {/* le médecin peut rédiger l'ordonnance directement, confirmé ou non */}
-                  {user.role === 'medecin' && actif(r) && (
-                    <Link className="btn btn-sm btn-primary" to={`/ordonnances/nouvelle/${r._id}`}>Ordonnance</Link>
-                  )}
-                  {user.role !== 'patient' && r.patient && (
-                    <Link className="btn btn-sm btn-light" to={`/patients/${r.patient._id}/dossier`}>Dossier</Link>
-                  )}
-                  {actif(r) && (
-                    <button className="btn btn-sm btn-warning" onClick={() => changerStatut(r._id, 'annule')}>Annuler</button>
-                  )}
-                  {user.role === 'admin' && (
-                    <button className="btn btn-sm btn-danger" onClick={() => supprimer(r._id)}>Supprimer</button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </div>
+      <div className="card card-flush">
+        {loading ? (
+          <Loader />
+        ) : rdvs.length === 0 ? (
+          <EmptyState
+            icon={CalendarDays}
+            title="Aucun rendez-vous"
+            text="Aucun rendez-vous ne correspond à ce filtre."
+          />
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  {user.role !== 'patient' && <th>Patient</th>}
+                  {user.role !== 'medecin' && <th>Médecin</th>}
+                  <th>Service</th>
+                  <th>Motif</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rdvs.map((r) => (
+                  <tr key={r._id}>
+                    <td className="nowrap">
+                      <strong>{formatDate(r.date)}</strong>
+                    </td>
+                    {user.role !== 'patient' && <td>{personne(r.patient, r.patient?.email)}</td>}
+                    {user.role !== 'medecin' && <td>{personne(r.medecin, r.medecin?.specialite)}</td>}
+                    <td>{r.service?.nom}</td>
+                    <td className="muted">{r.motif || '—'}</td>
+                    <td>
+                      <StatutBadge statut={r.statut} />
+                    </td>
+                    <td>
+                      <div className="actions">
+                        {/* Les boutons affichés dépendent du rôle et du statut */}
+                        {user.role === 'medecin' && r.statut === 'en_attente' && (
+                          <button className="btn btn-sm btn-success" onClick={() => changerStatut(r._id, 'confirme')}>
+                            <Check size={15} /> Confirmer
+                          </button>
+                        )}
+                        {/* le médecin peut rédiger l'ordonnance directement, confirmé ou non */}
+                        {user.role === 'medecin' && actif(r) && (
+                          <Link className="btn btn-sm btn-primary" to={`/ordonnances/nouvelle/${r._id}`}>
+                            <FileText size={15} /> Ordonnance
+                          </Link>
+                        )}
+                        {user.role !== 'patient' && r.patient && (
+                          <Link className="btn btn-sm btn-light" to={`/patients/${r.patient._id}/dossier`}>
+                            <FolderOpen size={15} /> Dossier
+                          </Link>
+                        )}
+                        {actif(r) && (
+                          <button className="btn btn-sm btn-warning" onClick={() => changerStatut(r._id, 'annule')}>
+                            <X size={15} /> Annuler
+                          </button>
+                        )}
+                        {user.role === 'admin' && (
+                          <button className="btn btn-sm btn-danger" onClick={() => supprimer(r._id)} title="Supprimer">
+                            <Trash2 size={15} />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </>
   );
 }

@@ -4,6 +4,8 @@ import api, { getErrorMessage } from '../api/axios';
 import useFetch from '../hooks/useFetch';
 import FormInput from '../components/FormInput';
 import Alert from '../components/Alert';
+import AuthLayout from '../components/AuthLayout';
+import { Stethoscope, UserRound } from 'lucide-react';
 
 const formVide = { nom: '', email: '', password: '', confirm: '', role: 'patient', specialite: '', services: [] };
 
@@ -66,8 +68,7 @@ export default function Register() {
   };
 
   return (
-    <div className="card auth-card">
-      <h2>Inscription</h2>
+    <AuthLayout title="Créer un compte" subtitle="Rejoignez le cabinet en tant que patient ou médecin.">
       <Alert message={error} />
       {/* noValidate : on gère nous-mêmes les messages d'erreur */}
       <form onSubmit={handleSubmit} noValidate>
@@ -75,12 +76,26 @@ export default function Register() {
           <label>Je suis</label>
           <div className="role-choice">
             <label className={`role-option ${form.role === 'patient' ? 'selected' : ''}`}>
-              <input type="radio" name="role" value="patient" checked={form.role === 'patient'} onChange={handleChange} />
-              🧑 Patient
+              <input
+                type="radio"
+                name="role"
+                value="patient"
+                checked={form.role === 'patient'}
+                onChange={handleChange}
+              />
+              <UserRound size={22} />
+              Patient
             </label>
             <label className={`role-option ${form.role === 'medecin' ? 'selected' : ''}`}>
-              <input type="radio" name="role" value="medecin" checked={form.role === 'medecin'} onChange={handleChange} />
-              🩺 Médecin
+              <input
+                type="radio"
+                name="role"
+                value="medecin"
+                checked={form.role === 'medecin'}
+                onChange={handleChange}
+              />
+              <Stethoscope size={22} />
+              Médecin
             </label>
           </div>
         </div>
@@ -88,27 +103,68 @@ export default function Register() {
         <FormInput label="Nom complet *" id="nom" name="nom" value={form.nom} onChange={handleChange} />
         {form.role === 'medecin' && (
           <>
-            <FormInput label="Spécialité *" id="specialite" name="specialite" value={form.specialite} onChange={handleChange} placeholder="Ex : Cardiologue" />
+            <FormInput
+              label="Spécialité *"
+              id="specialite"
+              name="specialite"
+              value={form.specialite}
+              onChange={handleChange}
+              placeholder="Ex : Cardiologue"
+            />
             <div className="form-group">
               <label>Services où je travaille *</label>
-              {services.map((s) => (
-                <label key={s._id} className="checkbox">
-                  <input type="checkbox" checked={form.services.includes(s._id)} onChange={() => toggleService(s._id)} />
-                  {s.nom}
-                </label>
-              ))}
+              <div className="checkbox-list">
+                {services.map((s) => (
+                  <label key={s._id} className="checkbox">
+                    <input
+                      type="checkbox"
+                      checked={form.services.includes(s._id)}
+                      onChange={() => toggleService(s._id)}
+                    />
+                    {s.nom}
+                  </label>
+                ))}
+              </div>
             </div>
           </>
         )}
-        <FormInput label="Email *" id="email" type="email" name="email" value={form.email} onChange={handleChange} />
-        <FormInput label="Mot de passe * (6 caractères min.)" id="password" type="password" name="password" value={form.password} onChange={handleChange} />
-        <FormInput label="Confirmer le mot de passe *" id="confirm" type="password" name="confirm" value={form.confirm} onChange={handleChange} />
+        <FormInput
+          label="Email *"
+          id="email"
+          placeholder="vous@exemple.com"
+          type="email"
+          name="email"
+          value={form.email}
+          onChange={handleChange}
+        />
+        <div className="form-grid">
+          <FormInput
+            label="Mot de passe *"
+            id="password"
+            type="password"
+            name="password"
+            value={form.password}
+            onChange={handleChange}
+            placeholder="6 caractères min."
+          />
+          <FormInput
+            label="Confirmation *"
+            id="confirm"
+            type="password"
+            name="confirm"
+            value={form.confirm}
+            onChange={handleChange}
+            placeholder="••••••••"
+          />
+        </div>
 
         <button className="btn btn-primary btn-block" disabled={loading}>
           {loading ? 'Création...' : "S'inscrire"}
         </button>
       </form>
-      <p className="muted">Déjà inscrit ? <Link to="/login">Se connecter</Link></p>
-    </div>
+      <p className="auth-switch">
+        Déjà inscrit ? <Link to="/login">Se connecter</Link>
+      </p>
+    </AuthLayout>
   );
 }
